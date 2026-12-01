@@ -9,3 +9,7 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Rigging tools kept locally, not published
+src/mayaRiggingTools/tools/handRigger.py
+src/mayaRiggingTools/tools/limbRigger.py
