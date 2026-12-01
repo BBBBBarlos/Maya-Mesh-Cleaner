@@ -43,4 +43,4 @@ global proc AddPluginToShelf(string $scriptName, string $label)
 
 AddPluginToShelf("LimbRigger", "Limber Rigger");
 AddPluginToShelf("HandRigger", "Hand Rigger");
-AddPluginToShelf("NgonSelector", "Ngon Selector");
+AddPluginToShelf("MeshCleaner", "Mesh Cleaner");
