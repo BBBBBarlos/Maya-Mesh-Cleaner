@@ -197,6 +197,15 @@ class NgonFixer:
 
     def Start(self):
         faces = mc.filterExpand(selectionMask=34, expand=True, fullPath=True) or []
+
+        # During a pass, FocusCurrent leaves only the current ngon selected. Rebuilding the queue
+        # from that selection would drop every other ngon, so keep the pass going instead.
+        if self.HasCurrent():
+            current = self.GetCurrentFace()
+            if current and set(mc.ls(faces, long=True, flatten=True)) == {current}:
+                self.FocusCurrent()
+                return
+
         queue = []
         for face in faces:
             verts = GetFaceVertices(face)
