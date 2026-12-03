@@ -33,7 +33,6 @@ A Maya tool for finding and fixing problem geometry: select ngons, triangles, qu
 - **Non-Manifold Geometry**: runs Maya's Mesh > Cleanup non-manifold fix on the selected meshes and reports how many components were fixed. Anything it couldn't fix automatically is counted so you can fix it by hand.
 - **Triangles** and **Quads** have no fix, so the button is disabled.
 
-Each fix can be undone with **Ctrl+Z**.
 
 ### Reduce polygon count
 1. Fix any non-manifold geometry first. Reduction will not run on meshes that still have it.
