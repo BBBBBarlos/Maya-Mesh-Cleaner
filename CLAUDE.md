@@ -11,9 +11,9 @@ Python rigging tools that run **inside Autodesk Maya** (Python 3.12, PySide6). T
 ## Installing / running in Maya
 
 - Drag `Install.mel` into the Maya viewport. It uses the `whatIs ScriptLocator` trick to find its own path, then adds a shelf button to the current shelf for each `AddPluginToShelf("<ScriptName>", "<Label>")` call at the bottom of the file.
-- The shelf button appends `src/` to `sys.path` and runs `exec(open("src/mayaRiggingTools/tools/<ScriptName>.py").read())`. Because of this, **each tool script must create and `.show()` its widget at module level**, as `MeshCleaner.py` does at the end.
+- The shelf button appends `src/` to `sys.path` and runs `exec(open("src/mayaMeshCleaner/tools/<ScriptName>.py").read())`. Because of this, **each tool script must create and `.show()` its widget at module level**, as `MeshCleaner.py` does at the end.
 - Button icons are looked up as `Assets/icons/<ScriptName>.png`, with `pythonFamily.png` as the fallback. The script filename, icon filename, and `AddPluginToShelf` name must match.
-- To add a new tool: create `src/mayaRiggingTools/tools/<Name>.py`, optionally add `Assets/icons/<Name>.png`, and add an `AddPluginToShelf` line to `Install.mel`.
+- To add a new tool: create `src/mayaMeshCleaner/tools/<Name>.py`, optionally add `Assets/icons/<Name>.png`, and add an `AddPluginToShelf` line to `Install.mel`.
 
 ## Architecture
 

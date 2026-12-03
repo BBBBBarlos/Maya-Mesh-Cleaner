@@ -5,7 +5,7 @@ string $installerPath = `substring $installFileInfo 25 9999`; //getting the abso
 string $pluginDir = `dirname $installerPath`;
 
 string $srcDir = $pluginDir + "/src/";
-string $toolsDir = $srcDir + "mayaRiggingTools/tools/";
+string $toolsDir = $srcDir + "mayaMeshCleaner/tools/";
 string $iconDir = $pluginDir + "/Assets/icons/";
 
 global proc AddPluginToShelf(string $scriptName, string $label)

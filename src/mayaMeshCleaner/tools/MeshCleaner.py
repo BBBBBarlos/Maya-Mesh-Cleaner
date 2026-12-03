@@ -1,9 +1,9 @@
 import importlib
 import re
-import mayaRiggingTools.core.mayaWidget
-importlib.reload(mayaRiggingTools.core.mayaWidget)
+import mayaMeshCleaner.core.mayaWidget
+importlib.reload(mayaMeshCleaner.core.mayaWidget)
 
-from mayaRiggingTools.core.mayaWidget import QMayaWidget
+from mayaMeshCleaner.core.mayaWidget import QMayaWidget
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QMessageBox, QComboBox, QSlider
 
