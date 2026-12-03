@@ -24,5 +24,4 @@ Python rigging tools that run **inside Autodesk Maya** (Python 3.12, PySide6). T
 
 ## Gotchas
 
-- The end of `core/mayaWidget.py` currently has leftover test code (`testWidget = QMainWindow()` ... `.show()`). It runs on every import.
 - `handRigger.py`, `limbRigger.py`, `Assets/icons/LimbRigger.png` and `Assets/screenCaptures/Rigger_Window.png` are kept locally but are gitignored and not published. Don't re-add them to git or to `Install.mel`.

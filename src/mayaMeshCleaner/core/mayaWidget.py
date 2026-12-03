@@ -23,7 +23,3 @@ class QMayaWidget(QWidget): ## creates a class called QMayaWidget that is based 
 
     def GetWidgetHash(self):        ## a hash is a globally unique ID
          return "38f8579d1232191a92e9390a9088d4e9f48d5db75c8dab7c5314fae20ca47ef6"
-
-testWidget = QMainWindow()
-print(GetMayaMainWindow())
-testWidget.show()
