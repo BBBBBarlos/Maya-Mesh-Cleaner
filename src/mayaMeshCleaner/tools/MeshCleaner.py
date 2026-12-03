@@ -136,21 +136,40 @@ class MeshCleaner:
     def CountFaces(self):
         return sum(mc.polyEvaluate(mesh, face=True) for mesh in self.meshes)
 
+    def GetSelectedFacesByMesh(self):
+        """Returns {mesh transform (long name): [face components]} for the selected faces."""
+        faces = mc.filterExpand(selectionMask=34, expand=False, fullPath=True) or []  # 34 = polygon faces
+        byMesh = {}
+        for face in faces:
+            node, component = face.split(".", 1)
+            if mc.objectType(node) == "mesh":
+                node = mc.listRelatives(node, parent=True, fullPath=True)[0]
+            node = mc.ls(node, long=True)[0]
+            byMesh.setdefault(node, []).append(f"{node}.{component}")
+        return byMesh
+
     def ReducePolygons(self, percentage):
         """Removes roughly `percentage` percent of the faces on each selected mesh.
-        Returns (face count before, face count after)."""
+        If faces are selected on a mesh, only those faces are reduced; meshes selected
+        as whole objects are reduced entirely.
+        Returns (face count before, face count after, number of selected faces reduced)."""
+        facesByMesh = self.GetSelectedFacesByMesh()
         self.CollectSelectedMeshes()
 
         if self.CountNonManifold():
             raise MeshCleanerException("The selected meshes have non-manifold geometry, which polygon reduction "
                                         "can't handle. Fix it first (Non-Manifold Geometry > Fix Selected).")
 
+        selectedFaceCount = sum(len(mc.ls(faces, flatten=True)) for faces in facesByMesh.values())
         before = self.CountFaces()
         mc.undoInfo(openChunk=True, chunkName="ReducePolygons")
         try:
             for mesh in self.meshes:
+                # reduce only the selected faces of this mesh, or the whole mesh if none are selected;
+                # keepBorder also keeps the edge between selected and unselected faces, so no cracks appear
+                target = facesByMesh.get(mesh, mesh)
                 # version 1 is the newer reduce algorithm; termination 0 = stop at a percentage
-                mc.polyReduce(mesh, version=1, termination=0, percentage=percentage,
+                mc.polyReduce(target, version=1, termination=0, percentage=percentage,
                               keepQuadsWeight=1.0, keepBorder=True, keepHardEdge=True)
         except RuntimeError as e:
             raise MeshCleanerException(f"Polygon reduction failed: {e}")
@@ -159,7 +178,7 @@ class MeshCleaner:
 
         mc.selectMode(object=True)
         mc.select(self.meshes, replace=True)
-        return before, self.CountFaces()
+        return before, self.CountFaces(), selectedFaceCount
 
 
 class NgonFixer:
@@ -298,7 +317,7 @@ class MeshCleanerWidget(QMayaWidget):
         self.masterLayout.addWidget(self.fixStatusLabel)
 
         # --- polygon reduction (use after fixing) ---
-        self.masterLayout.addWidget(QLabel("Reduce the polygon count of the selected meshes:"))
+        self.masterLayout.addWidget(QLabel("Reduce the polygon count of the selected meshes or faces:"))
 
         reduceRow = QHBoxLayout()
         self.reduceSlider = QSlider(Qt.Horizontal)
@@ -388,11 +407,15 @@ class MeshCleanerWidget(QMayaWidget):
 
     def ReduceBtnClicked(self):
         try:
-            before, after = self.selector.ReducePolygons(self.reduceSlider.value())
+            before, after, selectedFaces = self.selector.ReducePolygons(self.reduceSlider.value())
         except MeshCleanerException as e:
             QMessageBox.critical(self, "Error", f"{e}")
             return
-        self.reduceStatusLabel.setText(f"Reduced from {before} to {after} faces.")
+        if selectedFaces:
+            self.reduceStatusLabel.setText(f"Reduced {selectedFaces} selected face(s): "
+                                           f"mesh total went from {before} to {after} faces.")
+        else:
+            self.reduceStatusLabel.setText(f"Reduced from {before} to {after} faces.")
 
     def FixBtnClicked(self):
         self.fixer.FixCurrent()
