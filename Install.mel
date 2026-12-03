@@ -41,6 +41,4 @@ global proc AddPluginToShelf(string $scriptName, string $label)
     shelfButton -c $command -stp "python" -l $label -iol $label -image $iconPath;
 }
 
-AddPluginToShelf("LimbRigger", "Limber Rigger");
-AddPluginToShelf("HandRigger", "Hand Rigger");
 AddPluginToShelf("MeshCleaner", "Mesh Cleaner");

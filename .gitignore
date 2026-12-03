@@ -13,3 +13,5 @@ desktop.ini
 # Rigging tools kept locally, not published
 src/mayaRiggingTools/tools/handRigger.py
 src/mayaRiggingTools/tools/limbRigger.py
+Assets/icons/LimbRigger.png
+Assets/screenCaptures/Rigger_Window.png
