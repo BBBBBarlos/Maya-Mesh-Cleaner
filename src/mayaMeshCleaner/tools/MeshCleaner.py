@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QMe
 
 import maya.cmds as mc
 import maya.mel as mel
+import maya.api.OpenMaya as om2
 
 
 class MeshCleanerException(Exception):
@@ -19,6 +20,25 @@ def GetFaceVertices(face):
     # polyInfo returns e.g. "FACE      5:      0      1      3      2 \n"
     info = mc.polyInfo(face, faceToVertex=True)[0]
     return [int(v) for v in re.findall(r"\d+", info.split(":")[1])]
+
+
+def GetFaceIndex(face):
+    # "|pCube1.f[12]" -> 12
+    return int(re.search(r"\.f\[(\d+)\]$", face).group(1))
+
+
+def GetFaceCenters(mesh):
+    """Returns the object-space center of every face of `mesh`, rounded so they can be compared
+    before and after an edit. Uses the API because querying faces one by one with cmds is slow."""
+    selectionList = om2.MSelectionList()
+    selectionList.add(mesh)
+    faceIter = om2.MItMeshPolygon(selectionList.getDagPath(0))
+    centers = []
+    while not faceIter.isDone():
+        center = faceIter.center(om2.MSpace.kObject)
+        centers.append((round(center.x, 4), round(center.y, 4), round(center.z, 4)))
+        faceIter.next()
+    return centers
 
 
 class MeshCleaner:
@@ -161,6 +181,16 @@ class MeshCleaner:
                                         "can't handle. Fix it first (Non-Manifold Geometry > Fix Selected).")
 
         selectedFaceCount = sum(len(mc.ls(faces, flatten=True)) for faces in facesByMesh.values())
+
+        # polyReduce renumbers faces, so the old selection can't simply be reselected afterwards.
+        # Unselected faces are left untouched, though, so remember their centers: after the reduce,
+        # any face whose center isn't one of them belongs to the reduced region.
+        unselectedCenters = {}
+        for mesh, faces in facesByMesh.items():
+            selectedIndices = {GetFaceIndex(face) for face in mc.ls(faces, flatten=True)}
+            unselectedCenters[mesh] = {center for i, center in enumerate(GetFaceCenters(mesh))
+                                       if i not in selectedIndices}
+
         before = self.CountFaces()
         mc.undoInfo(openChunk=True, chunkName="ReducePolygons")
         try:
@@ -176,8 +206,22 @@ class MeshCleaner:
         finally:
             mc.undoInfo(closeChunk=True)
 
-        mc.selectMode(object=True)
-        mc.select(self.meshes, replace=True)
+        if facesByMesh:
+            # reselect the reduced region so it can be reduced again; meshes that were selected
+            # as whole objects stay selected as objects
+            regionFaces = []
+            for mesh, keptCenters in unselectedCenters.items():
+                regionFaces += [f"{mesh}.f[{i}]" for i, center in enumerate(GetFaceCenters(mesh))
+                                if center not in keptCenters]
+            wholeMeshes = [mesh for mesh in self.meshes if mesh not in facesByMesh]
+            mc.selectMode(component=True)
+            mc.selectType(polymeshFace=True)
+            mc.select(regionFaces, replace=True)
+            if wholeMeshes:
+                mc.select(wholeMeshes, add=True)
+        else:
+            mc.selectMode(object=True)
+            mc.select(self.meshes, replace=True)
         return before, self.CountFaces(), selectedFaceCount
 
 
